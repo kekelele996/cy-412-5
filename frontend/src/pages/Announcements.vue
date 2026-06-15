@@ -38,7 +38,7 @@ const currentEventId = ref<number | null>(null);
 const registerForm = reactive({
   contactName: '',
   contactPhone: '',
-  participants: 1,
+  participants: 1 as number,
 });
 
 const registrationDialogVisible = ref(false);
@@ -108,15 +108,16 @@ async function confirmRegister() {
     ElMessage.warning('请填写联系电话');
     return;
   }
-  if (registerForm.participants <= 0) {
+  if (registerForm.participants == null || !Number.isFinite(registerForm.participants) || registerForm.participants < 1) {
     ElMessage.warning('参与人数必须大于 0');
     return;
   }
+  const normalizedParticipants = Math.max(1, Math.floor(registerForm.participants));
   try {
     await registerEvent(currentEventId.value, {
       contactName: registerForm.contactName,
       contactPhone: registerForm.contactPhone,
-      participants: registerForm.participants,
+      participants: normalizedParticipants,
     });
     registerDialogVisible.value = false;
     await fetchAnnouncements();

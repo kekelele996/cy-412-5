@@ -16,6 +16,7 @@ public enum ErrorCode {
     EVENT_FULL("Event[id=%s] is full: current role=%s"),
     EVENT_ALREADY_REGISTERED("Event[id=%s] already registered: current role=%s"),
     EVENT_NOT_REGISTERED("Event[id=%s] not registered: current role=%s"),
+    EVENT_PARTICIPANTS_INVALID("Event[id=%s] register failed: participants must be at least 1, current role=%s"),
     RATE_LIMITED("Request[ip=%s] limited: current role=%s"),
     SERVER_ERROR("SmartEstate server error: entity=%s field=%s current role=%s");
 

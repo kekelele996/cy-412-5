@@ -10,6 +10,7 @@ import com.smartestate.entity.AnnouncementRead;
 import com.smartestate.mapper.AnnouncementMapper;
 import com.smartestate.mapper.AnnouncementReadMapper;
 import com.smartestate.service.AnnouncementService;
+import com.smartestate.service.EventRegistrationService;
 import com.smartestate.service.OperationLogService;
 import com.smartestate.utils.LogUtil;
 import org.springframework.stereotype.Service;

@@ -62,7 +62,11 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         if (existing != null) {
             throw new IllegalArgumentException(ErrorCode.EVENT_ALREADY_REGISTERED.format(announcementId, role));
         }
-        int requestParticipants = request.getParticipants() != null ? request.getParticipants() : 1;
+        Integer rawParticipants = request.getParticipants();
+        if (rawParticipants != null && rawParticipants < 1) {
+            throw new IllegalArgumentException(ErrorCode.EVENT_PARTICIPANTS_INVALID.format(announcementId, role));
+        }
+        int requestParticipants = rawParticipants != null ? rawParticipants : 1;
         if (announcement.getEventCapacity() != null && announcement.getEventCapacity() > 0) {
             Integer registered = getRegisteredCount(announcementId);
             if (registered + requestParticipants > announcement.getEventCapacity()) {
@@ -75,7 +79,7 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         registration.setUserId(userId);
         registration.setContactName(request.getContactName() != null ? request.getContactName() : (user != null ? user.getNickname() : ""));
         registration.setContactPhone(request.getContactPhone() != null ? request.getContactPhone() : (user != null ? user.getPhone() : ""));
-        registration.setParticipants(request.getParticipants() != null ? request.getParticipants() : 1);
+        registration.setParticipants(requestParticipants);
         registration.setCheckedIn(false);
         registration.setRegisteredAt(LocalDateTime.now());
         eventRegistrationMapper.insert(registration);

@@ -48,7 +48,7 @@ public class EventRegistrationController {
         String role = (String) request.getAttribute(Constants.CURRENT_USER_ROLE);
         LogUtil.info("EventRegistrationController cancel announcementId=%d userId=%d role=%s", announcementId, userId, role);
         eventRegistrationService.cancel(announcementId, userId, role);
-        return Result.ok();
+        return Result.ok(null);
     }
 
     @GetMapping("/{announcementId}/registrations")
