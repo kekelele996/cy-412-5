@@ -23,6 +23,11 @@ public final class LogTemplates {
     public static final String ANNOUNCEMENT_CREATE = "Announcement[id=%s] created: category=%s role=%s";
     public static final String ANNOUNCEMENT_READ = "Announcement[id=%s] read_count increased by user_id=%s role=%s";
     public static final String ANNOUNCEMENT_TOP = "Announcement[id=%s] top=%s role=%s";
+    public static final String EVENT_REGISTER = "Event[id=%s] registered: user_id=%s role=%s";
+    public static final String EVENT_CANCEL = "Event[id=%s] registration canceled: user_id=%s role=%s";
+    public static final String EVENT_REGISTRATION_LIST = "Event[id=%s] registration list fetched by role=%s";
+    public static final String EVENT_CHECK_IN = "Event[id=%s] checked in: user_id=%s role=%s";
+    public static final String EVENT_EXPORT = "Event[id=%s] registration exported by role=%s";
     public static final String RBAC_PASS = "RBAC[permission=%s] passed for role=%s";
     public static final String RBAC_BLOCK = "RBAC[permission=%s] blocked for role=%s";
     public static final String RATE_LIMIT_PASS = "RateLimit[ip=%s] passed with role=%s";

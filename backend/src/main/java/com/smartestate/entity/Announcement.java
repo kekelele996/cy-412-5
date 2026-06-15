@@ -20,7 +20,17 @@ public class Announcement {
     private LocalDateTime publishAt;
     private Boolean top;
     private Integer readCount;
+    private Integer eventCapacity;
+    private String eventLocation;
+    private LocalDateTime eventStartTime;
+    private LocalDateTime registrationDeadline;
 
     @TableField(exist = false)
     private User publisher;
+
+    @TableField(exist = false)
+    private Integer registeredCount;
+
+    @TableField(exist = false)
+    private Boolean userRegistered;
 }

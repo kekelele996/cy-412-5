@@ -22,18 +22,30 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     private final AnnouncementMapper announcementMapper;
     private final AnnouncementReadMapper announcementReadMapper;
     private final OperationLogService operationLogService;
+    private final EventRegistrationService eventRegistrationService;
 
     public AnnouncementServiceImpl(AnnouncementMapper announcementMapper, AnnouncementReadMapper announcementReadMapper,
-                                   OperationLogService operationLogService) {
+                                   OperationLogService operationLogService, EventRegistrationService eventRegistrationService) {
         this.announcementMapper = announcementMapper;
         this.announcementReadMapper = announcementReadMapper;
         this.operationLogService = operationLogService;
+        this.eventRegistrationService = eventRegistrationService;
     }
 
     @Override
-    public List<Announcement> list(String role) {
+    public List<Announcement> list(String role, Long userId) {
         LogUtil.info(LogTemplates.ANNOUNCEMENT_LIST, role);
-        return announcementMapper.selectList(new LambdaQueryWrapper<Announcement>().orderByDesc(Announcement::getTop).orderByDesc(Announcement::getPublishAt));
+        List<Announcement> announcements = announcementMapper.selectList(
+                new LambdaQueryWrapper<Announcement>().orderByDesc(Announcement::getTop).orderByDesc(Announcement::getPublishAt));
+        for (Announcement ann : announcements) {
+            if ("event".equals(ann.getCategory())) {
+                ann.setRegisteredCount(eventRegistrationService.getRegisteredCount(ann.getId()));
+                if (userId != null) {
+                    ann.setUserRegistered(eventRegistrationService.isUserRegistered(ann.getId(), userId));
+                }
+            }
+        }
+        return announcements;
     }
 
     @Override
@@ -46,6 +58,12 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         announcement.setPublishAt(LocalDateTime.now());
         announcement.setTop(Boolean.TRUE.equals(request.getTop()));
         announcement.setReadCount(0);
+        if ("event".equals(request.getCategory())) {
+            announcement.setEventCapacity(request.getEventCapacity());
+            announcement.setEventLocation(request.getEventLocation());
+            announcement.setEventStartTime(request.getEventStartTime());
+            announcement.setRegistrationDeadline(request.getRegistrationDeadline());
+        }
         announcementMapper.insert(announcement);
         operationLogService.record(publisherId, role, "announcement.publish", "Announcement", announcement.getId(),
                 String.format(LogTemplates.ANNOUNCEMENT_CREATE, announcement.getId(), announcement.getCategory(), role));

@@ -10,6 +10,12 @@ public enum ErrorCode {
     PAYMENT_NOT_FOUND("Payment[id=%s] lookup failed: current role=%s"),
     PAYMENT_ALREADY_PAID("Payment[id=%s] pay failed: status already paid, current role=%s"),
     ANNOUNCEMENT_NOT_FOUND("Announcement[id=%s] lookup failed: current role=%s"),
+    EVENT_NOT_FOUND("Event[id=%s] lookup failed: current role=%s"),
+    EVENT_NOT_EVENT("Announcement[id=%s] is not an event: current role=%s"),
+    EVENT_REGISTRATION_CLOSED("Event[id=%s] registration is closed: current role=%s"),
+    EVENT_FULL("Event[id=%s] is full: current role=%s"),
+    EVENT_ALREADY_REGISTERED("Event[id=%s] already registered: current role=%s"),
+    EVENT_NOT_REGISTERED("Event[id=%s] not registered: current role=%s"),
     RATE_LIMITED("Request[ip=%s] limited: current role=%s"),
     SERVER_ERROR("SmartEstate server error: entity=%s field=%s current role=%s");
 

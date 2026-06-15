@@ -31,6 +31,11 @@ public class RbacInterceptor implements HandlerInterceptor {
             Map.entry("GET /announcements", Permissions.ANNOUNCEMENT_VIEW),
             Map.entry("POST /announcements", Permissions.ANNOUNCEMENT_PUBLISH),
             Map.entry("POST /announcements/.*/read", Permissions.ANNOUNCEMENT_VIEW),
+            Map.entry("POST /events/.*/register", Permissions.EVENT_REGISTER),
+            Map.entry("DELETE /events/.*/register", Permissions.EVENT_REGISTER),
+            Map.entry("GET /events/.*/registrations", Permissions.EVENT_MANAGE),
+            Map.entry("PUT /events/registrations/.*/check-in", Permissions.EVENT_MANAGE),
+            Map.entry("GET /events/.*/export", Permissions.EVENT_MANAGE),
             Map.entry("GET /operation-logs", Permissions.OPERATION_LOG_VIEW)
     );
 

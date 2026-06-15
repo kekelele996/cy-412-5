@@ -57,8 +57,29 @@ CREATE TABLE IF NOT EXISTS announcements (
   publish_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   top TINYINT(1) NOT NULL DEFAULT 0,
   read_count INT NOT NULL DEFAULT 0,
+  event_capacity INT DEFAULT NULL,
+  event_location VARCHAR(200) DEFAULT NULL,
+  event_start_time DATETIME DEFAULT NULL,
+  registration_deadline DATETIME DEFAULT NULL,
   CONSTRAINT fk_announcements_publisher FOREIGN KEY (publisher_id) REFERENCES users(id),
   INDEX idx_announcements_top_publish (top, publish_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS event_registrations (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  announcement_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  contact_name VARCHAR(64) DEFAULT NULL,
+  contact_phone VARCHAR(32) DEFAULT NULL,
+  participants INT NOT NULL DEFAULT 1,
+  checked_in TINYINT(1) NOT NULL DEFAULT 0,
+  check_in_at DATETIME DEFAULT NULL,
+  registered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_registrations_announcement FOREIGN KEY (announcement_id) REFERENCES announcements(id),
+  CONSTRAINT fk_registrations_user FOREIGN KEY (user_id) REFERENCES users(id),
+  UNIQUE KEY uk_announcement_user (announcement_id, user_id),
+  INDEX idx_registrations_announcement (announcement_id),
+  INDEX idx_registrations_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS announcement_reads (
@@ -119,6 +140,8 @@ INSERT INTO permissions(code, name) VALUES
 ('payment:pay', '模拟缴费'),
 ('announcement:view', '查看公告'),
 ('announcement:publish', '发布公告'),
+('event:register', '活动报名'),
+('event:manage', '活动报名管理'),
 ('user:profile', '编辑个人资料'),
 ('operationLog:view', '查看操作日志')
 ON DUPLICATE KEY UPDATE name = VALUES(name);
@@ -130,6 +153,7 @@ INSERT INTO role_permissions(role_code, permission_code) VALUES
 ('resident','payment:view'),
 ('resident','payment:pay'),
 ('resident','announcement:view'),
+('resident','event:register'),
 ('resident','user:profile'),
 ('staff','dashboard:view'),
 ('staff','repair:view'),
@@ -138,6 +162,7 @@ INSERT INTO role_permissions(role_code, permission_code) VALUES
 ('staff','payment:view'),
 ('staff','announcement:view'),
 ('staff','announcement:publish'),
+('staff','event:manage'),
 ('staff','user:profile'),
 ('admin','dashboard:view'),
 ('admin','repair:view'),
@@ -148,6 +173,8 @@ INSERT INTO role_permissions(role_code, permission_code) VALUES
 ('admin','payment:pay'),
 ('admin','announcement:view'),
 ('admin','announcement:publish'),
+('admin','event:register'),
+('admin','event:manage'),
 ('admin','user:profile'),
 ('admin','operationLog:view')
 ON DUPLICATE KEY UPDATE permission_code = VALUES(permission_code);
@@ -170,8 +197,8 @@ INSERT INTO payments(id, user_id, fee_type, amount, month, status, paid_at) VALU
 (3, 3, 'utilities', 168.50, '2026-05', 'paid', '2026-05-28 18:00:00')
 ON DUPLICATE KEY UPDATE amount = VALUES(amount), status = VALUES(status);
 
-INSERT INTO announcements(id, title, content, category, publisher_id, publish_at, top, read_count) VALUES
-(1, '暴雨天气地下车库巡检安排', '6月15日晚间物业将加强排水设备巡检，请车主留意车库广播。', 'urgent', 2, '2026-06-15 09:30:00', 1, 42),
-(2, '端午社区便民服务开放预约', '本周六开放家电清洗、磨刀、义诊服务，业主可在物业前台预约。', 'event', 2, '2026-06-12 14:00:00', 0, 128),
-(3, '6月公共区域消杀通知', '6月18日9:00-11:30进行楼道及地库消杀，请提前收好门口物品。', 'notice', 2, '2026-06-10 08:40:00', 0, 87)
-ON DUPLICATE KEY UPDATE title = VALUES(title), top = VALUES(top);
+INSERT INTO announcements(id, title, content, category, publisher_id, publish_at, top, read_count, event_capacity, event_location, event_start_time, registration_deadline) VALUES
+(1, '暴雨天气地下车库巡检安排', '6月15日晚间物业将加强排水设备巡检，请车主留意车库广播。', 'urgent', 2, '2026-06-15 09:30:00', 1, 42, NULL, NULL, NULL, NULL),
+(2, '端午社区便民服务开放预约', '本周六开放家电清洗、磨刀、义诊服务，业主可在线预约报名。', 'event', 2, '2026-06-12 14:00:00', 0, 128, 200, '社区活动中心', '2026-06-20 09:00:00', '2026-06-19 18:00:00'),
+(3, '6月公共区域消杀通知', '6月18日9:00-11:30进行楼道及地库消杀，请提前收好门口物品。', 'notice', 2, '2026-06-10 08:40:00', 0, 87, NULL, NULL, NULL, NULL)
+ON DUPLICATE KEY UPDATE title = VALUES(title), top = VALUES(top), event_capacity = VALUES(event_capacity), event_location = VALUES(event_location), event_start_time = VALUES(event_start_time), registration_deadline = VALUES(registration_deadline);
