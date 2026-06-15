@@ -18,7 +18,7 @@ import { useAuth } from '../hooks/useAuth';
 import { usePermission } from '../hooks/usePermission';
 import type { Announcement, AnnouncementCategory, EventRegistration } from '../types/announcement';
 
-const { user } = useAuth();
+const { currentUser } = useAuth();
 const canManageEvent = usePermission('event:manage') as any;
 
 const announcements = ref<Announcement[]>([]);
@@ -92,8 +92,8 @@ async function publish() {
 
 function openRegisterDialog(id: number) {
   currentEventId.value = id;
-  registerForm.contactName = user.value?.nickname || '';
-  registerForm.contactPhone = user.value?.phone || '';
+  registerForm.contactName = currentUser.value?.nickname || '';
+  registerForm.contactPhone = currentUser.value?.phone || '';
   registerForm.participants = 1;
   registerDialogVisible.value = true;
 }

@@ -62,9 +62,10 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         if (existing != null) {
             throw new IllegalArgumentException(ErrorCode.EVENT_ALREADY_REGISTERED.format(announcementId, role));
         }
+        int requestParticipants = request.getParticipants() != null ? request.getParticipants() : 1;
         if (announcement.getEventCapacity() != null && announcement.getEventCapacity() > 0) {
             Integer registered = getRegisteredCount(announcementId);
-            if (registered >= announcement.getEventCapacity()) {
+            if (registered + requestParticipants > announcement.getEventCapacity()) {
                 throw new IllegalArgumentException(ErrorCode.EVENT_FULL.format(announcementId, role));
             }
         }
@@ -193,10 +194,11 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
 
     @Override
     public Integer getRegisteredCount(Long announcementId) {
-        Long count = eventRegistrationMapper.selectCount(
+        List<EventRegistration> registrations = eventRegistrationMapper.selectList(
                 new LambdaQueryWrapper<EventRegistration>()
-                        .eq(EventRegistration::getAnnouncementId, announcementId));
-        return count != null ? count.intValue() : 0;
+                        .eq(EventRegistration::getAnnouncementId, announcementId)
+                        .select(EventRegistration::getParticipants));
+        return registrations.stream().mapToInt(r -> r.getParticipants() != null ? r.getParticipants() : 1).sum();
     }
 
     @Override

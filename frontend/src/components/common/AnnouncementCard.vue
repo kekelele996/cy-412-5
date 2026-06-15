@@ -2,7 +2,7 @@
 import type { Announcement } from '../../types/announcement';
 import CategoryTag from './CategoryTag.vue';
 
-defineProps<{ announcement: Announcement }>();
+const props = defineProps<{ announcement: Announcement }>();
 const emit = defineEmits<{ read: [id: number]; register: [id: number]; cancel: [id: number] }>();
 
 function formatDateTime(dt: string | null | undefined): string {
@@ -10,24 +10,24 @@ function formatDateTime(dt: string | null | undefined): string {
   return dt.replace('T', ' ').substring(0, 16);
 }
 
-function isRegistrationClosed(announcement: Announcement): boolean {
-  if (!announcement.registrationDeadline) return false;
-  return new Date(announcement.registrationDeadline).getTime() < Date.now();
+function isRegistrationClosed(ann: Announcement): boolean {
+  if (!ann.registrationDeadline) return false;
+  return new Date(ann.registrationDeadline).getTime() < Date.now();
 }
 
-function isFull(announcement: Announcement): boolean {
-  if (!announcement.eventCapacity || !announcement.registeredCount) return false;
-  return announcement.registeredCount >= announcement.eventCapacity;
+function isFull(ann: Announcement): boolean {
+  if (!ann.eventCapacity || !ann.registeredCount) return false;
+  return ann.registeredCount >= ann.eventCapacity;
 }
 
 function handleRegister(e: Event) {
   e.stopPropagation();
-  emit('register', announcement.id);
+  emit('register', props.announcement.id);
 }
 
 function handleCancel(e: Event) {
   e.stopPropagation();
-  emit('cancel', announcement.id);
+  emit('cancel', props.announcement.id);
 }
 </script>
 
